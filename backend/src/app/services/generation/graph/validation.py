@@ -201,6 +201,8 @@ async def self_refinement(state: QuestionState) -> dict[str, Any]:
     """
     attempt = state["attempt"] + 1
     q = dict(state["question"])
+    # Keep the package as first generated, before any repair (refinement history and K2/K3 evaluation)
+    q.setdefault("initial_version", {k: q.get(k) for k in ("question", "answer", "explanation", "grounding_evidence")})
     logs = state.get("validation_logs", [])
     last_feedback = logs[-1].get("feedback", "Perbaiki soal agar lebih konkret.") if logs else "Perbaiki soal."
     failed_stage = state.get("failed_stage") or "generation"

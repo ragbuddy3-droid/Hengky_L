@@ -32,8 +32,8 @@ class LLMConfig(BaseModel):
     # validate_default so the .env fallback below runs when the YAML omits the key
     deepinfra_api_key: str | None = Field(default=None, validate_default=True)
     deepinfra_base_url: str = "https://api.deepinfra.com/v1/openai"
-    generator_model: str = "Qwen/Qwen3-32B"
-    judge_model: str = "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+    generator_model: str = "Qwen/Qwen3-Next-80B-A3B-Instruct"
+    judge_model: str = "deepseek-ai/DeepSeek-V4-Flash"
     embedding_model: str = "BAAI/bge-m3"
     max_tokens: int = 4096
     request_timeout: int = 60  # seconds per LLM call; a hung call otherwise stalls the whole batch

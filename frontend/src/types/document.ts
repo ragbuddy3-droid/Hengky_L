@@ -25,6 +25,7 @@ export interface DocumentChunk {
   category: string;
   section_heading?: string | null;
   chapter?: string | null;
+  page_number?: number | null;
   word_count: number;
   created_at?: string | null;
 }

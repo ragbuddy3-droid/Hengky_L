@@ -117,7 +117,9 @@ export function ChunkList({ chunks, isLoading }: { chunks: DocumentChunk[] | und
             key={chunk.id}
             index={(currentPage - 1) * PAGE_SIZE + i + 1}
             chunk={chunk}
-            meta={`${formatNumber(chunk.word_count)} kata`}
+            meta={[chunk.page_number != null ? `Hal. ${chunk.page_number}` : null, `${formatNumber(chunk.word_count)} kata`]
+              .filter(Boolean)
+              .join(' · ')}
           >
             <Highlight highlight={debouncedSearch.trim()} size="sm" lh={1.6} style={{ whiteSpace: 'pre-wrap' }}>
               {chunk.text}

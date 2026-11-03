@@ -27,7 +27,7 @@ def test_settings_pure_yaml():
     settings = get_settings()
     assert settings.llm.provider == "deepinfra"
     assert settings.llm.generator_model == "Qwen/Qwen3-Next-80B-A3B-Instruct"
-    assert settings.llm.judge_model == "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+    assert settings.llm.judge_model == "deepseek-ai/DeepSeek-V4-Flash"
     assert settings.llm.deepinfra_base_url == "https://api.deepinfra.com/v1/openai"
     assert settings.validation.fast_reject_threshold == 0.40
     assert settings.retrieval.candidate_top_k == 15
@@ -48,7 +48,7 @@ def test_deepinfra_chat_model_initialization():
     assert gen_model.request_timeout == settings.llm.request_timeout
 
     judge_model = get_chat_model(is_judge=True)
-    assert judge_model.model_name == "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+    assert judge_model.model_name == "deepseek-ai/DeepSeek-V4-Flash"
     assert "deepinfra.com" in str(judge_model.openai_api_base)
     assert judge_model.model_kwargs.get("response_format") == {"type": "json_object"}
     assert judge_model.max_tokens == settings.llm.max_tokens

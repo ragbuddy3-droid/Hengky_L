@@ -96,6 +96,7 @@ def get_document_chunks(document_id: str, owner: OwnerDep, db: DbDep):
             "category": c.category,
             "section_heading": c.section_heading,
             "chapter": c.chapter,
+            "page_number": c.page_number,
             "word_count": len(c.text.split()) if c.text is not None else 0,
             "created_at": c.created_at.strftime("%Y-%m-%d %H:%M:%S") if c.created_at is not None else None,
         }

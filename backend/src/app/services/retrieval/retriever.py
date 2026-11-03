@@ -10,6 +10,7 @@ import hashlib
 import logging
 import random
 import re
+import threading
 from collections import defaultdict
 from functools import cache
 from typing import Any, NamedTuple
@@ -53,15 +54,24 @@ class RetrievalResult(NamedTuple):
 _sparse_cache: dict[str, SparseIndex] = {}
 
 
+_dense_lock = threading.Lock()
+
+
 @cache
-def get_shared_dense_index() -> DenseIndex:
-    """The singleton DenseIndex."""
+def _build_dense_index() -> DenseIndex:
     settings = get_settings()
     return DenseIndex(
         persist_dir=settings.database.chroma_persist_dir,
         collection_name="rag_aqg_chunks",
         embedding_model_name=settings.llm.embedding_model,
     )
+
+
+def get_shared_dense_index() -> DenseIndex:
+    """The singleton DenseIndex."""
+    # @cache alone lets parallel validation threads each build a PersistentClient, which races inside chromadb
+    with _dense_lock:
+        return _build_dense_index()
 
 
 def _get_sparse_index(document_id: str, chunks: list[dict[str, Any]]) -> SparseIndex:
