@@ -93,12 +93,18 @@ class AuthConfig(BaseModel):
     guest_ttl_hours: int = 24  # inactive guest data is purged after this
     session_cookie: str = "soalnya_session"
     guest_cookie: str = "soalnya_guest"
-    cookie_secure: bool = False  # True when served over HTTPS
+    cookie_secure: bool = Field(default=False, validate_default=True)  # True when served over HTTPS
 
     @field_validator("jwt_secret", mode="before")
     @classmethod
     def resolve_env_var(cls, v: Any) -> Any:
         return v or os.environ.get("JWT_SECRET")
+
+    @field_validator("cookie_secure", mode="before")
+    @classmethod
+    def resolve_cookie_secure(cls, v: Any) -> Any:
+        # The env var wins so the YAML's local default (false) can stay committed
+        return os.environ.get("COOKIE_SECURE", v)
 
 
 class ChunkingConfig(BaseModel):

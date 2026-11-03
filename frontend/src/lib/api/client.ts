@@ -13,7 +13,8 @@ export class ApiError extends Error {
 type Query = Record<string, string | number | undefined | null>;
 
 function buildUrl(path: string, query?: Query) {
-  const url = new URL(`${API_BASE_URL}${path}`);
+  // API_BASE_URL may be relative ("/api/v1", proxied by next.config rewrites)
+  const url = new URL(`${API_BASE_URL}${path}`, window.location.origin);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
   }
