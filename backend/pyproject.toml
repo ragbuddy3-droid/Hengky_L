@@ -39,6 +39,13 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.17.0",
 ]
+# Research evaluation scripts (scripts/experiment); not needed to run the app
+experiment = [
+    "openpyxl>=3.1.5",
+]
+bertscore = [
+    "bert-score>=0.3.13",
+]
 
 [tool.ruff]
 line-length = 120
