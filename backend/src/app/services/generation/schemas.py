@@ -94,6 +94,7 @@ class JudgeEvaluationResult(_LenientModel):
     bahasa: JudgeAspectResult = Field(default_factory=lambda: JudgeAspectResult(status="pass"))
     answerability: JudgeAspectResult = Field(default_factory=lambda: JudgeAspectResult(status="pass"))
     answer_alignment: JudgeAspectResult = Field(default_factory=lambda: JudgeAspectResult(status="pass"))
+    kemandirian: JudgeAspectResult = Field(default_factory=lambda: JudgeAspectResult(status="pass"))
     overall: str = Field(default="pass", description="pass atau fail")
     failed_stage: str = Field(default="none", description="generation / planning / none")
 

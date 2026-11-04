@@ -25,6 +25,9 @@ VAGUE_REFERENCE_PATTERNS = [
 TEXT_REFERENCE_PATTERNS = [
     r"\b(?:dalam|pada|di|menurut|berdasarkan|dari)\s+(?:teks|bacaan|wacana|materi|buku|konteks)(?:\s+(?:ini|tersebut|di\s*atas))?\b",
     r"\byang\s+(?:disebutkan|dijelaskan|tertulis|dibahas|diceritakan)\s+(?:dalam|pada|di)\b",
+    r"\b(?:petunjuk|aturan|instruksi)\s+yang\s+(?:diberikan|ada)\b",  # instructions the student never saw
+    # "penjelasan di atas" points at source text; "cerita di atas" is fine since stems carry their own story
+    r"\b(?:penjelasan|uraian|bacaan|gambar|tabel|bagan)\s+(?:di\s+atas|berikut)\b",
 ]
 
 # An expected answer saying the information is missing means the question asks for something the material lacks

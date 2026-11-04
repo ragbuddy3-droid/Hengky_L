@@ -373,6 +373,7 @@ async def run_llm_judge(
             bahasa=failed,
             answerability=failed,
             answer_alignment=failed,
+            kemandirian=failed,
             overall="fail",
             failed_stage="generation",
         )

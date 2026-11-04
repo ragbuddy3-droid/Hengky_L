@@ -12,7 +12,7 @@ from app.services.generation import progress
 from app.services.generation.graph.state import AQGState
 from app.services.generation.graph.validation import validate_candidate, validation_input
 from app.services.generation.pipeline import cached_analyses, ensure_analyses, ensure_plans, generate_and_validate
-from app.services.generation.planner import source_reference, valid_points
+from app.services.generation.planner import focus_context, source_reference, valid_points
 from app.services.generation.schemas import CognitivePlan, QuestionBlueprint
 from app.services.generation.stage_runners import run_refinement_a
 from app.services.llm import get_chat_model
@@ -65,7 +65,7 @@ async def _revise(
         expected_answer=old.get("answer", ""),
         explanation=old.get("explanation", ""),
         blueprint=blueprint,
-        retrieved_context=chunk.get("text", ""),
+        retrieved_context=focus_context(chunk),
         validation_feedback=f"Permintaan revisi dari guru: {instruction}",
         target_bloom_level=level,
         question_type=q_type,
@@ -83,7 +83,7 @@ async def _revise(
         "content_analysis": analysis.model_dump(),
         "cognitive_plan": plan.model_dump(),
         "question_blueprint": blueprint.model_dump(),
-        "context": chunk.get("text", ""),
+        "context": focus_context(chunk),
         "stage_traces": [
             stage_cache["analyses"][chunk["id"]]["trace"], stage_cache["plans"][level]["trace"], trace.model_dump(),
         ],

@@ -1,5 +1,6 @@
 """Question planning: Bloom level mix, validated knowledge points per chunk, capacity-based allocation, focus context."""
 
+import re
 from typing import Any
 
 from app.core.database import get_session
@@ -177,12 +178,35 @@ def source_reference(chunk: dict[str, Any]) -> str:
     return f"Materi Buku{page_str}"
 
 
+def grade_from_filename(filename: str) -> int | None:
+    """SD grade from a book filename such as 'PJOK_Kelas_4_SD.pdf'.
+
+    shortcut: only the 'Kelas N' digit pattern is recognised; add a grade column to documents if filenames vary.
+    """
+    m = re.search(r"kelas[\s_-]*([1-6])(?!\d)", filename or "", re.IGNORECASE)
+    return int(m.group(1)) if m else None
+
+
+def context_header(chunk: dict[str, Any]) -> str:
+    """Subject, target grade, chapter and section of a chunk, so questions can name what they ask about."""
+    meta = chunk.get("metadata", {})
+    grade = grade_from_filename(meta.get("document_filename", ""))
+    parts = [
+        f"Mata pelajaran: {meta['subject']}" if meta.get("subject") else "",
+        f"Untuk: siswa kelas {grade} SD" if grade else "Untuk: siswa SD",
+        f"Bab: {meta['chapter']}" if meta.get("chapter") else "",
+        f"Subbab: {meta['section_heading']}" if meta.get("section_heading") else "",
+    ]
+    return " | ".join(p for p in parts if p)
+
+
 def focus_context(chunk: dict[str, Any]) -> str:
-    """The material a question is generated, judged, and refined against: its own chunk only.
+    """The material a question is generated, judged, and refined against: its own chunk, under a header
+    naming subject, grade, chapter and section.
 
     Fixed chunks overlap by 150 characters, so sentences at a chunk border are still complete.
     """
-    return chunk.get("text", "")
+    return f"[{context_header(chunk)}]\n\n{chunk.get('text', '')}"
 
 
 def load_few_shots(document_id: str, levels: list[str]) -> dict[str, str]:

@@ -46,3 +46,19 @@ def test_valid_question_no_issues():
     }
     issues = validate_answer_quality(q)
     assert len(issues) == 0
+
+
+def test_reference_to_unseen_instructions_flagged():
+    from app.services.validation.quality_checks import find_clarity_issue
+
+    assert find_clarity_issue("Berapa jarak awal dalam permainan tendang bola berdasarkan petunjuk yang diberikan?")
+    assert find_clarity_issue("Apa yang dilakukan sesuai aturan yang ada pada permainan bola target?")
+    assert find_clarity_issue("Mengapa sikap pasang penting dalam pencak silat?") is None
+
+
+def test_reference_to_unseen_explanation_flagged():
+    from app.services.validation.quality_checks import find_clarity_issue
+
+    assert find_clarity_issue("Apa itu gaya menurut penjelasan di atas?")
+    # A story written in the stem itself may be referred back to
+    assert find_clarity_issue("Andi bermain di taman tanpa aturan. Menurut cerita di atas, kegiatan Andi termasuk olahraga apa?") is None

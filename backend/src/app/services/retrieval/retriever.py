@@ -141,6 +141,9 @@ def chunk_dict(c: Chunk) -> dict[str, Any]:
             "page_number": c.page_number or 1,
             "chunk_index": c.chunk_index or 0,
             "section_type": c.section_type or "materi_pokok",
+            # Lets prompts name the subject and target grade; read inside the caller's session
+            "subject": c.document.subject if c.document else "",
+            "document_filename": c.document.filename if c.document else "",
         },
     }
 

@@ -17,6 +17,7 @@ const ASPECT_LABELS: Record<string, string> = {
   bahasa: 'Bahasa',
   answerability: 'Dapat dijawab',
   answer_alignment: 'Kesesuaian jawaban',
+  kemandirian: 'Kemandirian soal',
 };
 
 const isPass = (verdict: string) => /^pass|lolos|true/i.test(verdict.trim());

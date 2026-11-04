@@ -125,7 +125,8 @@ def test_points_are_reused_only_when_everything_is_used():
 
 
 def test_focus_context_is_the_chunk_only():
-    assert planner.focus_context(_chunk("a")) == DENSE_TEXT
+    # Own chunk text under the subject/grade/section header, nothing from other chunks
+    assert planner.focus_context(_chunk("a")) == f"[{planner.context_header(_chunk('a'))}]\n\n{DENSE_TEXT}"
 
 
 # ── Node 2 / top-up with fake LLM stages ──
@@ -194,7 +195,8 @@ def test_generate_batches_stage3_per_chunk_and_expands_when_short(monkeypatch):
     assert len(calls.stage1) == 2  # chunk "a" only had 2 points for 3 candidates -> reserve chunk "b" analysed
     assert sorted(calls.stage3) == [1, 2]  # one Stage 3 call per chunk
     assert len(calls.stage4_context) == 3
-    assert set(calls.stage4_context) == {DENSE_TEXT, text_b}  # each question sees only its own chunk
+    # each question sees only its own chunk (after the context header)
+    assert {c.split("\n\n", 1)[1] for c in calls.stage4_context} == {DENSE_TEXT, text_b}
     assert out["reserve_chunks"] == []
     assert {q["chunk_id"] for q in out["validated_questions"]} == {"a", "b"}
     assert len(calls.validated) == 3  # every candidate is validated right after Stage 4

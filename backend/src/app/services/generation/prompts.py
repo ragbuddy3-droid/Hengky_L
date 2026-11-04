@@ -27,13 +27,13 @@ SYSTEM_DESIGNER_PERSONA = (
 )
 
 SYSTEM_GENERATOR_PERSONA = (
-    "Anda adalah generator soal evaluasi untuk siswa Sekolah Dasar (SD). "
-    "Aturan: (1) Gunakan Bahasa Indonesia sederhana dan ramah anak. (2) Respons HARUS format JSON valid tanpa markdown code block. "
+    "Anda adalah generator soal evaluasi untuk siswa Sekolah Dasar (SD) pada kelas yang tertulis di baris 'Untuk' header CONTEXT. "
+    "Aturan: (1) Gunakan Bahasa Indonesia sederhana dan ramah anak sesuai kelas tersebut. (2) Respons HARUS format JSON valid tanpa markdown code block. "
     "(3) Soal, jawaban ideal, dan penjelasan harus sepenuhnya didukung CONTEXT."
 )
 
 SYSTEM_JUDGE_PERSONA = (
-    "Anda adalah evaluator kualitas soal pendidikan untuk siswa Sekolah Dasar (SD). "
+    "Anda adalah evaluator kualitas soal pendidikan untuk siswa Sekolah Dasar (SD) pada kelas yang tertulis di header CONTEXT. "
     "Aturan: (1) Evaluasi objektif dan independen. (2) Respons HARUS format JSON valid tanpa markdown code block."
 )
 
@@ -142,6 +142,7 @@ Ketentuan:
 3. grounding_evidence harus dapat ditelusuri kembali ke CONTEXT kata per kata.
 4. question_type mengikuti recommended_question_format pada COGNITIVE PLAN.
 5. Uji konsep/fakta materi, BUKAN pengalaman aktivitas kelas siswa atau petunjuk memakai buku (barcode, tautan, halaman).
+6. knowledge_point dan stimulus_context WAJIB menyebut nama spesifik hal yang diuji (konsep, benda, makhluk hidup, peristiwa, tokoh, nilai/sila, cabang olahraga, permainan, atau gerakan), diambil dari CONTEXT atau header Bab/Subbab-nya, misalnya "sikap pasang dalam pencak silat", bukan sekadar "sikap pasang".
 
 OUTPUT JSON:
 {{
@@ -181,7 +182,8 @@ Ketentuan:
 3. grounding_evidence harus dapat ditelusuri kembali ke CONTEXT kata per kata.
 4. Uji konsep/fakta materi, BUKAN pengalaman aktivitas kelas siswa atau petunjuk memakai buku (barcode, tautan, halaman).
 5. Setiap butir harus menguji aspek yang BERBEDA. Jika dua butir memakai poin yang sama, pilih sudut yang berbeda (misal fungsi, proses, sebab-akibat, atau contoh) agar soalnya tidak kembar.
-6. Kembalikan tepat satu blueprint per butir, urut sesuai nomor butir.
+6. knowledge_point dan stimulus_context WAJIB menyebut nama spesifik hal yang diuji (konsep, benda, makhluk hidup, peristiwa, tokoh, nilai/sila, cabang olahraga, permainan, atau gerakan), diambil dari CONTEXT atau header Bab/Subbab-nya, misalnya "sikap pasang dalam pencak silat", bukan sekadar "sikap pasang".
+7. Kembalikan tepat satu blueprint per butir, urut sesuai nomor butir.
 
 OUTPUT JSON:
 {{
@@ -217,7 +219,7 @@ Ketentuan Khusus Penulisan Soal SD:
 1. Kesesuaian Kognitif ({target_bloom_level}):
    - Untuk C1/C2: Buat pertanyaan langsung yang jelas dan mudah dipahami.
    - Untuk C3/C4: Sertakan narasi/stimulus situasi sehari-hari yang ramah anak sebelum mengajukan pertanyaan analitis.
-2. Gaya Bahasa: Gunakan Bahasa Indonesia yang sederhana, komunikatif, bersahabat, kalimat pendek, dan tidak ambigu bagi siswa SD. Sapa siswa dengan "kamu", bukan "Anda".
+2. Gaya Bahasa Sesuai Kelas: Gunakan Bahasa Indonesia yang sederhana, komunikatif, bersahabat, dan tidak ambigu, disesuaikan dengan kelas di baris "Untuk" pada header CONTEXT. Kelas 1-3: kalimat sangat pendek (sekitar 15 kata atau kurang), kata sehari-hari, tanpa istilah asing yang tidak dijelaskan. Kelas 4-6: kalimat pendek; istilah dari buku boleh dipakai. Sapa siswa dengan "kamu", bukan "Anda".
 3. Hindari Kata Larangan: Jangan sebut kata 'Bloom', 'C1-C4', 'Bab', atau 'Halaman' di dalam teks soal.
 4. Faktual & Anti-Halusinasi: Semua fakta sains, mekanisme, organ, angka, atau konsep dalam `question`, `expected_answer`, dan `explanation` HARUS 100% bersumber dari CONTEXT dan `grounding_evidence`. DILARANG menambahkan fakta ilmiah atau konsep di luar materi yang diberikan, walaupun fakta itu benar menurut pengetahuan umum.
 5. Aturan Khusus C3/C4 — Skenario Boleh Fiktif, Fakta Tidak:
@@ -227,7 +229,11 @@ Ketentuan Khusus Penulisan Soal SD:
    - Jika CONTEXT hanya berisi data/fakta tanpa penjelasan sebab-akibat, buat soal perbandingan atau penerapan data tersebut.
 6. Jawaban Ideal (expected_answer): Harus 100% didukung fakta materi CONTEXT, dirumuskan dengan kalimat utuh, komunikatif, dan runtut sebagai standar kunci jawaban guru. Jangan menambah fakta pelengkap dari luar CONTEXT.
 7. Penjelasan (explanation): Berikan penjelasan ringkas dan edukatif mengapa jawaban tersebut benar, hanya dengan merujuk fakta di CONTEXT.
-8. Soal Mandiri & Jelas: Soal harus bisa dipahami oleh siswa yang membacanya tanpa mengikuti pelajaran di kelas. Sebut langsung nama konsep/objek/peristiwanya. DILARANG merujuk pengalaman kelas seperti "yang telah kamu pelajari", "yang sudah kalian lakukan", "di kelas", "di sekolahmu", atau "aktivitas tadi". DILARANG juga merujuk teks sumber seperti "dalam teks", "menurut bacaan", atau "yang disebutkan dalam materi", karena siswa tidak melihat CONTEXT.
+8. Soal Mandiri & Jelas: Soal harus bisa dipahami DAN dijawab oleh siswa yang hanya membaca teks soal, tanpa melihat CONTEXT dan tanpa mengikuti pelajaran di kelas.
+   - Sebut langsung nama hal yang ditanyakan, misalnya "sikap pasang dalam pencak silat", "proses fotosintesis pada tumbuhan", "sila ketiga Pancasila". Gunakan header Bab/Subbab bila teks CONTEXT tidak menyebut namanya.
+   - DILARANG rujukan tanpa nama: "X ini/tersebut/itu" (misal "permainan ini", "percobaan tersebut", "kegiatan ini", "sikap tersebut") sebelum X disebut namanya di soal, "tahap pertama"/"langkah berikutnya" tanpa menyebut proses/permainannya, serta "petunjuk/aturan/gambar/tabel yang diberikan" atau "penjelasan di atas".
+   - Jika soal menanyakan aturan, angka, langkah, atau data khusus dari buku (aturan permainan, langkah percobaan, isi tabel), tuliskan informasi yang diperlukan di dalam soal. Jika tidak bisa ringkas, pilih fakta lain.
+   - Jangan menanyakan perumpamaan/analogi buku (misal "tubuh seperti mesin") tanpa menyebut hal yang diumpamakan. DILARANG merujuk pengalaman kelas seperti "yang telah kamu pelajari", "yang sudah kalian lakukan", "di kelas", "di sekolahmu", atau "aktivitas tadi". DILARANG juga merujuk teks sumber seperti "dalam teks", "menurut bacaan", atau "yang disebutkan dalam materi", karena siswa tidak melihat CONTEXT.
 9. Satu Pertanyaan: Tulis tepat SATU pertanyaan per butir. Jangan menambahkan pertanyaan kedua (contoh salah: "Jelaskan cara bermainnya. Apa tujuannya?").
 10. Akhiri pertanyaan dengan tanda tanya (?), atau dengan titik (.) jika berupa kalimat perintah seperti "Jelaskan ..." / "Sebutkan ...".
 11. Harus Bisa Dijawab: Tanyakan hanya informasi yang benar-benar tertulis di CONTEXT. Jika CONTEXT tidak menyebut suatu detail (nama, angka, tempat), jangan tanyakan detail itu. `expected_answer` tidak boleh berbunyi "tidak disebutkan" atau sejenisnya.
@@ -265,20 +271,23 @@ EXPLANATION:
 TARGET BLOOM:
 {target_bloom_level}
 
-Evaluasi 5 aspek kualitas:
+Evaluasi 6 aspek kualitas:
 1. grounding — periksa SETIAP klaim fakta (sifat benda, angka, sebab-akibat, mekanisme, contoh) di question, expected_answer, DAN explanation satu per satu terhadap CONTEXT.
    - Tokoh/tempat/kejadian rekaan dalam skenario C3/C4 boleh, asalkan fakta yang dipakai ada di CONTEXT.
    - "fail" jika ada SATU saja klaim fakta yang tidak tertulis di CONTEXT, walaupun benar menurut pengetahuan umum, atau jika jawaban menarik kesimpulan sebab-akibat yang tidak dinyatakan CONTEXT.
    - Pada feedback, sebutkan klaim yang tidak didukung CONTEXT secara persis.
 2. bloom_adherence — evaluasi level kognitif yang SEBENARNYA dituntut soal ini (deteksi ulang secara independen). Apakah cocok dengan TARGET BLOOM? (Catatan: C3/C4 untuk SD membutuhkan skenario/analisis sebab-akibat, bukan hafalan definisi).
-3. bahasa — apakah bahasa jelas, komunikatif, ramah anak usia SD (6-12 tahun), berisi SATU pertanyaan, dan mandiri (tidak merujuk "yang telah kamu pelajari/lakukan di kelas" maupun "dalam teks/bacaan", karena siswa tidak melihat teks sumbernya)?
+3. bahasa — apakah bahasa jelas, komunikatif, sesuai kemampuan membaca siswa kelas yang tertulis di header CONTEXT (kelas 1-3: kalimat sangat pendek, kata sehari-hari), berisi SATU pertanyaan, dan mandiri (tidak merujuk "yang telah kamu pelajari/lakukan di kelas" maupun "dalam teks/bacaan", karena siswa tidak melihat teks sumbernya)?
 4. answerability — apakah soal dapat dijawab tuntas hanya dengan membaca CONTEXT yang ada? "fail" jika siswa membutuhkan pengetahuan di luar CONTEXT untuk menjawab, jika soal menanyakan detail yang tidak tertulis di CONTEXT, atau jika expected_answer menyatakan informasinya "tidak disebutkan"/"tidak dijelaskan".
 5. answer_alignment — apakah expected_answer & explanation menjawab question secara tepat, runtut, konsisten (tidak saling bertentangan), dan edukatif?
+6. kemandirian — nilai TANPA melihat CONTEXT. Bayangkan siswa kelas tersebut yang hanya membaca teks QUESTION: apakah jelas hal apa yang ditanyakan (nama konsep, benda, peristiwa, tokoh, cabang olahraga, permainan, atau gerakan disebut), dan apakah semua aturan/angka/langkah/data khusus yang dibutuhkan untuk menjawab sudah tertulis di soal?
+   - "fail" jika soal memakai rujukan tanpa nama ("permainan ini", "percobaan tersebut", "sikap tersebut", "tahap pertama", "petunjuk yang diberikan"), jika soal merujuk teks yang tidak ada di soal ("menurut penjelasan di atas", "gambar berikut"), jika siswa harus menebak cabang olahraga/topiknya (misal "sikap pasang" tanpa "pencak silat"), jika menanyakan aturan khusus buku tanpa menuliskannya, atau jika menanyakan perumpamaan buku tanpa menyebut hal yang diumpamakan.
+   - Pada feedback, sebutkan bagian soal yang ambigu dan nama/informasi yang perlu ditambahkan.
 
-"overall" adalah "pass" HANYA jika kelima aspek "pass"; satu aspek "fail" berarti "overall" = "fail".
+"overall" adalah "pass" HANYA jika keenam aspek "pass"; satu aspek "fail" berarti "overall" = "fail".
 
 Tentukan "failed_stage":
-- "generation" jika masalah ada pada fakta di luar CONTEXT, redaksi bahasa, format jawaban, atau kejelasan teks
+- "generation" jika masalah ada pada fakta di luar CONTEXT, redaksi bahasa, kemandirian soal, format jawaban, atau kejelasan teks
 - "planning" jika level kognitif tidak sesuai target (misal C4 tetapi soalnya hanya hafalan C1)
 - "none" jika seluruh aspek lolos (pass)
 
@@ -289,6 +298,7 @@ OUTPUT JSON:
   "bahasa": {{"status": "pass", "feedback": "Bahasa ramah anak SD dan mudah dipahami."}},
   "answerability": {{"status": "pass", "feedback": "Dapat dijawab dari konteks."}},
   "answer_alignment": {{"status": "pass", "feedback": "Jawaban tepat dan relevan dengan pertanyaan."}},
+  "kemandirian": {{"status": "pass", "feedback": "Soal menyebut hal yang ditanyakan dan bisa dipahami tanpa teks sumber."}},
   "overall": "pass",
   "failed_stage": "none"
 }}
@@ -322,6 +332,8 @@ Ketentuan:
 5. Pertahankan question_type dan cognitive_level yang sama.
 6. Soal harus mandiri dan berisi SATU pertanyaan; jangan merujuk pengalaman kelas ("yang telah kamu pelajari/lakukan", "di kelas", "di sekolahmu").
 7. Jangan bertanya tentang cara memakai buku (barcode/kode QR, tautan, halaman, buku tugas); tanyakan isi materinya.
+8. Jika kemandirian gagal -> tulis nama hal yang ditanyakan di soal (ambil dari CONTEXT atau header Bab/Subbab), ganti rujukan "ini/tersebut/tahap pertama/petunjuk yang diberikan" dengan namanya, dan tuliskan aturan/angka/langkah yang dibutuhkan untuk menjawab.
+9. Jika bahasa gagal karena tidak sesuai kelas -> sesuaikan panjang kalimat dan kosakata dengan kelas di header CONTEXT.
 
 OUTPUT JSON:
 {{

@@ -179,3 +179,32 @@ def test_bloom_levels_limited_to_c1_c4():
     assert normalize_bloom_level("C3-Menerapkan") == "C3-Mengaplikasikan"
     assert normalize_bloom_level("C5-Mengevaluasi") == "C2-Memahami"
     assert normalize_bloom_level(None) is None
+
+
+def test_grade_from_filename():
+    from app.services.generation.planner import grade_from_filename
+
+    assert grade_from_filename("PJOK_Kelas_4_SD.pdf") == 4
+    assert grade_from_filename("Pendidikan_Pancasila_kelas 2.pdf") == 2
+    assert grade_from_filename("IPAS_Kelas_12.pdf") is None  # not an SD grade
+    assert grade_from_filename("Buku_Rusak.pdf") is None
+
+
+def test_focus_context_names_subject_grade_and_section():
+    from app.services.generation.planner import focus_context
+
+    chunk = {
+        "text": "Sikap pasang diperlukan untuk mendukung gerak dasar pencak silat.",
+        "metadata": {
+            "subject": "PJOK",
+            "document_filename": "PJOK_Kelas_4_SD.pdf",
+            "chapter": "Bab 3: Ayo, Merangkai Gerak!",
+            "section_heading": "b. Sikap Pasang",
+        },
+    }
+    ctx = focus_context(chunk)
+    assert ctx.startswith(
+        "[Mata pelajaran: PJOK | Untuk: siswa kelas 4 SD | Bab: Bab 3: Ayo, Merangkai Gerak! | Subbab: b. Sikap Pasang]"
+    )
+    assert ctx.endswith(chunk["text"])
+    assert focus_context({"text": "x", "metadata": {}}) == "[Untuk: siswa SD]\n\nx"

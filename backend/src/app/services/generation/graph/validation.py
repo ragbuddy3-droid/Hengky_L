@@ -37,7 +37,7 @@ from app.services.validation.quality_checks import (
 
 logger = logging.getLogger(__name__)
 
-_JUDGE_ASPECTS = ["grounding", "bloom_adherence", "bahasa", "answerability", "answer_alignment"]
+_JUDGE_ASPECTS = ["grounding", "bloom_adherence", "bahasa", "answerability", "answer_alignment", "kemandirian"]
 
 
 # ── Entry points ──
@@ -149,7 +149,7 @@ def _target_bloom(state: QuestionState) -> str:
 
 
 async def llm_judge_evaluation(state: QuestionState) -> dict[str, Any]:
-    """Layer 2: LLM-as-Judge across grounding, bloom_adherence, bahasa, answerability, answer_alignment."""
+    """Layer 2: LLM-as-Judge across grounding, bloom_adherence, bahasa, answerability, answer_alignment, kemandirian."""
     q = state["question"]
     attempt = state["attempt"]
 
