@@ -1,74 +1,187 @@
-# Deploy Soalnya: Vercel (frontend) + Railway (backend)
+# Deploy Soalnya ke VPS + domain gratis (DuckDNS)
 
-Frontend memanggil `/api/v1/*` di domainnya sendiri, lalu Next.js meneruskannya ke backend Railway
-(`rewrites` di `frontend/next.config.ts`). Bagi browser, frontend dan backend terlihat satu domain,
-sehingga cookie login (`SameSite=Lax`) tetap berfungsi dan CORS tidak perlu diatur.
+Frontend (Next.js) dan backend (FastAPI) jalan di VPS lewat **pm2**, di belakang **nginx** yang sudah ada di server:
 
-## 0. Persiapan
+```
+Browser ─HTTPS─> soalnya.duckdns.org (nginx)
+                   ├─ /api/*  -> FastAPI  127.0.0.1:7100
+                   └─ lainnya -> Next.js  127.0.0.1:7200
+```
 
-1. Push semua commit ke GitHub (`git push`).
-2. Siapkan:
-   - API key DeepInfra (`DEEPINFRA_API_KEY`)
-   - JWT secret acak:
-     ```bash
-     python -c "import secrets; print(secrets.token_urlsafe(48))"
-     ```
+Port 7100/7200 dipilih karena rentang 3000-an, 5000-an dan 8000-an sudah dipakai di VPS.
+Kalau mau diganti, ubah di `deploy/ecosystem.config.cjs` **dan** `deploy/nginx-soalnya.conf`.
 
-## 1. Backend di Railway
+Karena frontend dan backend berada di satu domain, cookie login (`SameSite=Lax`) langsung berfungsi dan
+CORS tidak perlu diatur. SQLite, Chroma dan PDF tersimpan di `backend/data` di disk VPS.
 
-1. Buka https://railway.com → **Login with GitHub**.
-2. **New Project → Deploy from GitHub repo** → pilih repo ini.
-3. Klik service yang terbentuk → tab **Settings**:
-   - **Root Directory**: `backend`
-   - **Config File Path**: `/backend/railway.json` (config file tidak mengikuti Root Directory)
-4. Tab **Variables** → tambahkan:
+File pendukung ada di folder [`deploy/`](deploy/): `nginx-soalnya.conf`, `ecosystem.config.cjs` (pm2), dan `update.sh`.
+Contoh perintah di bawah untuk **Ubuntu/Debian**, dijalankan dari akun login-mu sendiri (yang punya `sudo`).
 
-   | Nama | Nilai |
-   |---|---|
-   | `DEEPINFRA_API_KEY` | API key DeepInfra |
-   | `JWT_SECRET` | hasil perintah di langkah 0 |
-   | `COOKIE_SECURE` | `true` |
+## 1. Domain DuckDNS
 
-5. Tambah **Volume** (klik kanan di canvas project → *Volume*, atau `Ctrl+K` → "volume"):
-   - hubungkan ke service backend
-   - **Mount path**: `/app/data`
+1. Buka https://www.duckdns.org lalu login (GitHub/Google).
+2. Buat subdomain, misalnya `soalnya` → `soalnya.duckdns.org`.
+3. Isi kolom **current ip** dengan IP publik VPS, lalu **update ip**.
 
-   Di sini SQLite, Chroma, PDF upload, dan log disimpan. Tanpa volume, semua data hilang setiap redeploy.
-6. Tab **Settings → Networking → Generate Domain**. Salin URL-nya, misalnya
-   `https://soalnya-backend-production.up.railway.app`.
-7. Tunggu deploy selesai, lalu buka `<URL>/health`. Harus muncul `{"status":"ok", ...}`.
+## 2. Port
 
-## 2. Frontend di Vercel
+nginx sudah melayani aplikasi lain, jadi port 80 dan 443 seharusnya sudah terbuka.
+Port 7100/7200 **tidak** perlu dibuka ke internet; hanya nginx yang mengaksesnya dari localhost.
 
-1. Buka https://vercel.com → **Continue with GitHub**.
-2. **Add New → Project** → import repo ini.
-3. **Root Directory**: `frontend` (framework Next.js terdeteksi otomatis).
-4. **Environment Variables**:
+Pastikan 7100 dan 7200 masih kosong (tidak boleh ada output):
+```bash
+sudo ss -tlnp | grep -E ':(7100|7200) '
+```
 
-   | Nama | Nilai |
-   |---|---|
-   | `BACKEND_URL` | URL Railway dari langkah 1.6, **tanpa** `/` di akhir |
-   | `NEXT_PUBLIC_API_URL` | `/api/v1` |
+## 3. Swap (kalau RAM ≤ 2 GB)
 
-5. **Deploy**. Setelah selesai, kamu dapat URL `https://<nama>.vercel.app`.
+`next build` butuh 1–2 GB RAM. Cek dulu dengan `free -h`; kalau belum ada swap:
 
-> Kedua variabel ini dibaca saat build. Kalau nanti diubah, lakukan **Redeploy** di Vercel.
+```bash
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+```
+```bash
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
 
-## 3. Uji coba
+## 4. Install tools
 
-1. Buka URL Vercel → daftar akun → login.
-2. Upload satu PDF, tunggu statusnya *ready*.
+Lewati yang sudah terpasang (cek dengan `node -v`, `uv --version`, `bun --version`, `pm2 -v`, `certbot --version`).
+
+```bash
+sudo apt update && sudo apt install -y git curl unzip
+```
+
+Node.js 22 (Next.js butuh Node ≥ 20.9):
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
+```
+
+uv dan bun, dipasang di `/usr/local/bin` supaya langsung ada di PATH:
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sudo env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
+```
+```bash
+curl -fsSL https://bun.sh/install | sudo env BUN_INSTALL=/usr/local bash
+```
+
+pm2 dan certbot (HTTPS untuk nginx):
+```bash
+sudo npm install -g pm2
+```
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+```
+
+## 5. Ambil kode
+
+```bash
+cd ~ && git clone https://github.com/HengkyLaurencio/Soalnya.git
+```
+
+## 6. Secret backend
+
+Buat JWT secret:
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Tulis `backend/.env`:
+```bash
+nano ~/Soalnya/backend/.env
+```
+```
+DEEPINFRA_API_KEY=isi_api_key_deepinfra
+JWT_SECRET=hasil_perintah_di_atas
+COOKIE_SECURE=true
+```
+```bash
+chmod 600 ~/Soalnya/backend/.env
+```
+
+`.env` tidak ikut di git, jadi aman dari `git pull`.
+
+## 7. Build dan jalankan dengan pm2
+
+Build lalu start keduanya (perintah yang sama dipakai setiap kali update):
+```bash
+bash ~/Soalnya/deploy/update.sh
+```
+
+Supaya pm2 menyalakan aplikasi lagi setelah VPS reboot (cukup sekali). Perintah ini mencetak satu baris
+`sudo env PATH=... pm2 startup ...`: salin dan jalankan baris itu.
+```bash
+pm2 startup
+```
+
+Cek statusnya:
+```bash
+pm2 status
+```
+```bash
+curl http://127.0.0.1:7100/health
+```
+
+## 8. nginx dan HTTPS
+
+Ganti `soalnya.duckdns.org` di `deploy/nginx-soalnya.conf` dengan domainmu kalau berbeda, lalu pasang sebagai site baru.
+Konfigurasi aplikasi lain di nginx tidak disentuh.
+
+Kalau server memakai `sites-available` / `sites-enabled` (bawaan Ubuntu/Debian):
+```bash
+sudo cp ~/Soalnya/deploy/nginx-soalnya.conf /etc/nginx/sites-available/soalnya && sudo ln -s /etc/nginx/sites-available/soalnya /etc/nginx/sites-enabled/soalnya
+```
+
+Kalau server hanya memakai `/etc/nginx/conf.d/`:
+```bash
+sudo cp ~/Soalnya/deploy/nginx-soalnya.conf /etc/nginx/conf.d/soalnya.conf
+```
+
+Cek konfigurasinya dulu, baru reload. **Jangan reload kalau `nginx -t` gagal**, supaya aplikasi lain tidak ikut mati:
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Pasang sertifikat HTTPS (gratis dari Let's Encrypt). Certbot menambahkan blok 443 dan redirect HTTP → HTTPS
+ke file site Soalnya saja, dan memperpanjang sertifikatnya otomatis:
+```bash
+sudo certbot --nginx -d soalnya.duckdns.org
+```
+
+## 9. Uji coba
+
+1. Buka `https://soalnya.duckdns.org` → daftar akun → login.
+2. Upload PDF, tunggu statusnya *ready*.
 3. Buat sesi chat dan generate soal; progres harus muncul.
 4. Refresh halaman: kamu harus tetap login.
 
-## 4. Update aplikasi
+## Update aplikasi
 
-Cukup `git push` ke `main`. Railway dan Vercel akan deploy ulang otomatis.
+Di laptop: `git push origin main`. Lalu di VPS, satu perintah ini melakukan `git pull`, build, dan restart:
+```bash
+bash ~/Soalnya/deploy/update.sh
+```
 
-## Batasan yang perlu diketahui
+Kalau `deploy/nginx-soalnya.conf` ikut berubah, salin manual ke lokasi di langkah 8. File yang terpasang sudah
+diubah certbot, jadi jangan ditimpa begitu saja: tambahkan perubahannya ke file yang ada.
 
-- **Timeout proxy Vercel 30 detik.** Upload dan generasi soal berjalan di background, jadi aman.
-  Balasan chat yang menunggu LLM lebih dari 30 detik akan gagal; coba kirim ulang.
-  Kalau stream progres generasi terputus, frontend menyambung ulang sendiri dan tetap mengecek status lewat polling.
-- **Upload PDF besar** belum diuji lewat proxy Vercel. Kalau upload file besar gagal, coba file yang lebih kecil.
-- **Railway trial**: kredit $5 untuk 30 hari, setelah itu Free plan hanya $1/bulan. Mulai trial dekat tanggal sidang.
+## Perawatan
+
+Log:
+```bash
+pm2 logs soalnya-backend
+```
+```bash
+pm2 logs soalnya-frontend
+```
+
+Restart manual:
+```bash
+pm2 restart soalnya-backend soalnya-frontend
+```
+
+**Backup**: semua data ada di `~/Soalnya/backend/data` (database, Chroma, PDF, JWT secret cadangan).
+Salin folder itu secara berkala, misalnya dengan `scp -r` ke laptop.
+
+**Memindahkan data lokal** (opsional, misalnya akun dan dokumen hasil eksperimen): `pm2 stop soalnya-backend`,
+salin isi `backend/data` dari laptop ke `~/Soalnya/backend/data` di VPS, lalu `pm2 start soalnya-backend`.

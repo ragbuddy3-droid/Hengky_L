@@ -1,0 +1,2 @@
+# Deploy files run on Linux; keep LF so bash and systemd parse them
+deploy/** text eol=lf
