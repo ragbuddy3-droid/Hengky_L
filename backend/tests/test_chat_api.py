@@ -169,3 +169,31 @@ def test_only_one_of_two_simultaneous_starts_runs(db_factory):
             db.commit()
     assert started[0] is not None
     assert started[1] is None
+
+
+def test_bulk_delete_questions_only_own(db_factory):
+    from app.models.db_models import ValidationLog
+
+    _, own_sid = _seed_session(db_factory)
+    with db_factory() as db:
+        doc = Document(filename="lain.pdf", subject="IPAS", status="ready", guest_id="tamu-lain")
+        db.add(doc)
+        db.flush()
+        other = ChatSession(document_id=doc.id, guest_id="tamu-lain")
+        db.add(other)
+        db.flush()
+        mine = Question(session_id=own_sid, chunk_ids="[]", question_text="Q", answer_key="A", bloom_level="C1-Mengingat")
+        keep = Question(session_id=own_sid, chunk_ids="[]", question_text="Q2", answer_key="A", bloom_level="C1-Mengingat")
+        theirs = Question(session_id=other.id, chunk_ids="[]", question_text="Q", answer_key="A", bloom_level="C1-Mengingat")
+        db.add_all([mine, keep, theirs])
+        db.flush()
+        db.add(ValidationLog(question_id=mine.id, attempt_number=1, layer="judge", score_or_verdict="pass"))
+        db.commit()
+        ids = [mine.id, theirs.id]
+        keep_id, theirs_id = keep.id, theirs.id
+
+    assert client.post("/api/v1/questions/delete", json={"ids": ids}).json() == {"deleted": 1}
+    assert [q["id"] for q in client.get("/api/v1/questions/").json()] == [keep_id]
+    with db_factory() as db:
+        assert db.get(Question, theirs_id) is not None
+        assert db.query(ValidationLog).count() == 0

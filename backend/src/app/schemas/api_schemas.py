@@ -85,6 +85,10 @@ class DeleteAccountRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class DeleteQuestionsRequest(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=1000)
+
+
 class DocumentUploadResponse(BaseModel):
     id: str
     status: str

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, defer
 from app.api.deps import DbDep, OwnerDep
 from app.models.db_models import ChatSession, Chunk, Document, Question, ValidationLog
 from app.schemas.api_schemas import (
+    DeleteQuestionsRequest,
     QuestionDetailResponse,
     QuestionResponse,
     UsedChunkResponse,
@@ -57,6 +58,21 @@ def _used_chunks(db: Session, c_ids: list[str]) -> list[UsedChunkResponse]:
         for cid in c_ids
         if (chk := chunk_map.get(cid)) is not None
     ]
+
+
+@router.post("/delete")
+def delete_questions(data: DeleteQuestionsRequest, owner: OwnerDep, db: DbDep):
+    """Bulk-delete the requester's questions (with their validation logs); ids of others are ignored."""
+    owned = (
+        db.query(Question)
+        .join(ChatSession, Question.session_id == ChatSession.id)
+        .filter(Question.id.in_(data.ids), owner.clause(ChatSession))
+        .all()
+    )
+    for q in owned:
+        db.delete(q)  # ORM delete so the validation_logs cascade runs
+    db.commit()
+    return {"deleted": len(owned)}
 
 
 @router.get("/{question_id}", response_model=QuestionDetailResponse)
