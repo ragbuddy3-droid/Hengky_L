@@ -152,3 +152,15 @@ def test_book_navigation_question_is_rejected():
     issues = validate_answer_quality(question)
     assert any("cara memakai buku" in issue for issue in issues)
     assert find_book_navigation_issue("Bagaimana cara membaca peta dengan benar?") is None
+
+
+def test_repair_ligatures():
+    from app.services.ingestion.extractor import repair_ligatures
+
+    assert repair_ligatures("Aktivitas \u6600\u6900sik") == "Aktivitas fisik"  # shifted glyph codes
+    assert repair_ligatures("ﬁsik dan reﬂeks") == "fisik dan refleks"  # Unicode ligatures
+    assert repair_ligatures("Ada banyak aktivitas isik. Isik bugar. Deinisi") == (
+        "Ada banyak aktivitas fisik. Fisik bugar. Definisi"
+    )  # dropped glyphs
+    assert repair_ligatures("Identiikasilah lalu dideinisikan") == "Identifikasilah lalu didefinisikan"  # affixes
+    assert repair_ligatures("tur keliling, ilmu, inti, dan berikan") == "tur keliling, ilmu, inti, dan berikan"  # real words untouched

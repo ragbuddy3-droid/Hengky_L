@@ -102,7 +102,7 @@ class DocumentStatusResponse(BaseModel):
     subject: str
     status: str
     filename: str
-    created_at: str | None = None
+    created_at: UtcDatetime = None
     error_message: str | None = None
     warning_message: str | None = None
 
@@ -123,7 +123,7 @@ class ChatSessionListItem(BaseModel):
     document_id: str
     document_filename: str | None = None
     last_message_snippet: str | None = None
-    created_at: str | None = None
+    created_at: UtcDatetime = None
     generation_status: GenerationStatus = "idle"
     generation_count: int | None = None
     generation_message_id: str | None = None

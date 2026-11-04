@@ -48,21 +48,31 @@ function MessageBubble({
   return (
     <Group align="flex-start" gap="sm" wrap="nowrap">
       <AssistantAvatar />
-      <Paper px="md" py="sm" maw="min(90%, 760px)" miw={0} style={{ borderTopLeftRadius: 'var(--mantine-radius-xs)' }}>
+      <Paper
+        px="md"
+        py="sm"
+        maw="min(90%, 760px)"
+        miw={0}
+        // A pending bubble takes the available width instead of a fixed minimum that overflows narrow chat columns
+        w={pending ? 420 : undefined}
+        style={{ borderTopLeftRadius: 'var(--mantine-radius-xs)' }}
+      >
         {pending ? (
-          <Stack gap={6} miw={{ base: 220, sm: 320 }}>
+          <Stack gap={6}>
             <Group gap="xs" wrap="nowrap">
               <Loader size="xs" type="dots" />
-              <Text size="sm">{message.content}</Text>
+              <Text size="sm" style={{ minWidth: 0 }}>
+                {message.content}
+              </Text>
             </Group>
             {progress ? (
               <>
                 <Progress value={progress.percent} size="sm" animated aria-label="Progres pembuatan soal" />
-                <Group justify="space-between" gap="xs">
-                  <Text size="xs" c="dimmed">
+                <Group justify="space-between" gap="xs" wrap="nowrap">
+                  <Text size="xs" c="dimmed" truncate style={{ minWidth: 0 }}>
                     {progress.phaseLabel}
                   </Text>
-                  <Text size="xs" c="dimmed" ff="monospace">
+                  <Text size="xs" c="dimmed" ff="monospace" style={{ flexShrink: 0 }}>
                     {progress.finalCount}/{progress.target || '…'} lolos · {progress.percent}%
                   </Text>
                 </Group>

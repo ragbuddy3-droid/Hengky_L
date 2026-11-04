@@ -47,8 +47,10 @@ export function useDeleteDocument() {
   return useMutation({
     mutationFn: documentsApi.remove,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.documents });
-      queryClient.invalidateQueries({ queryKey: queryKeys.sessions });
+      // Lists only: refetching the deleted book's own queries would just 404 before the page navigates away
+      queryClient.invalidateQueries({ queryKey: queryKeys.documents, exact: true });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions, exact: true });
+      queryClient.invalidateQueries({ queryKey: ['questions'] }); // its sessions and questions are deleted with it
     },
   });
 }

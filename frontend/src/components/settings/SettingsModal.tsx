@@ -17,7 +17,7 @@ import {
   useMantineColorScheme,
   type MantineColorScheme,
 } from '@mantine/core';
-import { hasLength, isNotEmpty, matchesField, useForm } from '@mantine/form';
+import { hasLength, isNotEmpty, useForm } from '@mantine/form';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { IconAlertTriangle, IconLock, IconPalette, IconUser, IconUserX } from '@tabler/icons-react';
@@ -96,7 +96,8 @@ function SecurityTab() {
     validate: {
       current: isNotEmpty('Password saat ini wajib diisi.'),
       next: hasLength({ min: MIN_PASSWORD_LENGTH }, `Password minimal ${MIN_PASSWORD_LENGTH} karakter.`),
-      confirm: matchesField('next', 'Konfirmasi password tidak sama.'),
+      confirm: (value: string, values: { next: string }) =>
+        !value ? 'Ulangi password untuk konfirmasi.' : value !== values.next ? 'Konfirmasi password tidak sama.' : null,
     },
   });
   const next = form.useWatchValue('next');

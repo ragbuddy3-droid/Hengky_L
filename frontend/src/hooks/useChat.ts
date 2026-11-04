@@ -61,7 +61,11 @@ export function useDeleteSession() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: chatApi.removeSession,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sessions }),
+    onSuccess: () => {
+      // List only: refetching the deleted session's own queries would just 404 before the page navigates away
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions, exact: true });
+      queryClient.invalidateQueries({ queryKey: ['questions'] }); // its questions are deleted with it
+    },
   });
 }
 

@@ -93,6 +93,46 @@ class PageContent:
     chapter: str | None = None
 
 
+_LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl"})
+
+# Some Kemdikbud fonts map ligature glyphs to U+XX00 code points whose high byte is the ASCII letter
+# ("fi" -> "昀椀"). shortcut: assumes these CJK code points never occur in Indonesian textbooks.
+_SHIFTED_GLYPH = re.compile("[䄀-稀]")
+
+# Others give the ligature's "f" no Unicode at all, so "fisik" comes out as "isik". Common words are restored;
+# shortcut: only the words listed here are repaired, extend the list when new ones show up.
+_FI_FL_WORDS = [
+    "fisik", "fisika", "film", "filter", "final", "finis", "fiksi", "fikih", "fitnah", "fitur", "fiber",
+    "filosofi", "flora", "fleksibel", "fleksibilitas", "fluida", "profil", "definisi", "identifikasi",
+    "klasifikasi", "modifikasi", "signifikan", "spesifik", "efisien", "efisiensi", "konflik", "refleksi",
+    "inflasi", "verifikasi", "sertifikat", "grafik", "geografis", "demografi", "biografi", "fotografi",
+    "geografi", "kualifikasi", "infiltrasi", "fiskal", "refleks", "reflektif",
+]
+_DROPPED_LIGATURE = {w.replace("fi", "i").replace("fl", "l"): w for w in _FI_FL_WORDS}
+# Indonesian affixes around the stem ("Identiikasilah", "dideinisikan")
+_DROPPED_LIGATURE_RE = re.compile(
+    r"\b(?P<pre>di|ter|ber|meng|meny|mem|men|me|peng|pem|pen|per|pe|ke|se)?"
+    r"(?P<stem>" + "|".join(sorted(_DROPPED_LIGATURE, key=len, reverse=True)) + r")"
+    r"(?P<suf>lah|kan|nya|an|i|kah)?\b",
+    re.IGNORECASE,
+)
+
+
+def _restore_word(m: re.Match[str]) -> str:
+    pre, stem, suf = m.group("pre") or "", m.group("stem"), m.group("suf") or ""
+    word = _DROPPED_LIGATURE[stem.lower()]
+    if not pre and stem[0].isupper():
+        word = word.capitalize()
+    return pre + word + suf
+
+
+def repair_ligatures(text: str) -> str:
+    """Undo the ways PDF fonts mangle fi/fl ligatures: Unicode ligatures, shifted glyph codes, dropped glyphs."""
+    text = text.translate(_LIGATURES)
+    text = _SHIFTED_GLYPH.sub(lambda m: chr(ord(m.group(0)) >> 8) if ord(m.group(0)) & 0xFF == 0 else m.group(0), text)
+    return _DROPPED_LIGATURE_RE.sub(_restore_word, text)
+
+
 def normalize_text_fonts(text: str) -> str:
     """Normalize duplicated font characters and CID artifacts while strictly preserving line breaks."""
     if not text:
@@ -105,6 +145,7 @@ def normalize_text_fonts(text: str) -> str:
     text = text.replace("(cid:2146)", "fi")
     text = text.replace("(cid:444)", "fi")
     text = re.sub(r'\(cid:\d+\)', '', text)
+    text = repair_ligatures(text)
 
     # 2. Fix duplicated character sequences (e.g. 11 -> 1, BBaabb -> Bab, AA.. -> A.)
     def fix_word(w: str) -> str:

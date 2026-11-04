@@ -21,13 +21,26 @@ function buildUrl(path: string, query?: Query) {
   return url.toString();
 }
 
+// Pydantic's 422 messages are English; the fields users can get wrong get an Indonesian message instead
+const FIELD_MESSAGES: Record<string, string> = {
+  email: 'Alamat email tidak valid.',
+  password: 'Password tidak memenuhi syarat (minimal 8 karakter).',
+  new_password: 'Password baru tidak memenuhi syarat (minimal 8 karakter).',
+  name: 'Nama minimal 2 karakter.',
+};
+
+function validationMessage(d: { loc?: (string | number)[]; msg?: string }): string {
+  const field = d.loc?.[d.loc.length - 1];
+  return (typeof field === 'string' && FIELD_MESSAGES[field]) || d.msg || 'Data tidak valid.';
+}
+
 async function parseError(res: Response): Promise<ApiError> {
   const text = await res.text();
   let message = `Terjadi kesalahan (HTTP ${res.status})`;
   try {
     const json = JSON.parse(text);
     if (typeof json.detail === 'string') message = json.detail;
-    else if (Array.isArray(json.detail)) message = json.detail.map((d: { msg?: string }) => d.msg).join(', ');
+    else if (Array.isArray(json.detail)) message = json.detail.map(validationMessage).join(', ');
   } catch {
     if (text) message = text;
   }

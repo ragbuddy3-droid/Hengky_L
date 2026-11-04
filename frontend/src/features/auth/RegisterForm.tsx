@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PAGE_TITLE_FZ } from '@/components/common/PageHeader';
 import { Alert, Anchor, Button, Checkbox, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
-import { hasLength, isEmail, matchesField, useForm } from '@mantine/form';
+import { hasLength, isEmail, useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { ApiError } from '@/lib/api/client';
@@ -28,7 +28,8 @@ export function RegisterForm({ next }: { next?: string }) {
       name: validateName,
       email: isEmail('Masukkan alamat email yang valid.'),
       password: hasLength({ min: MIN_PASSWORD_LENGTH }, `Password minimal ${MIN_PASSWORD_LENGTH} karakter.`),
-      confirmPassword: matchesField('password', 'Konfirmasi password tidak sama.'),
+      confirmPassword: (value: string, values: { password: string }) =>
+        !value ? 'Ulangi password untuk konfirmasi.' : value !== values.password ? 'Konfirmasi password tidak sama.' : null,
     },
   });
   const password = form.useWatchValue('password');

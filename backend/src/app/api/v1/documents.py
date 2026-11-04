@@ -34,7 +34,7 @@ def _document_response(doc: Document) -> DocumentStatusResponse:
         "subject": doc.subject,
         "status": doc.status,
         "filename": doc.filename,
-        "created_at": doc.uploaded_at.strftime("%Y-%m-%d %H:%M") if doc.uploaded_at is not None else None,
+        "created_at": doc.uploaded_at,
         "error_message": doc.error_message,
         "warning_message": doc.warning_message,
     })

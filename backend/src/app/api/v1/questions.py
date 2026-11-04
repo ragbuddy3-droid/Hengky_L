@@ -14,6 +14,7 @@ from app.schemas.api_schemas import (
     UsedChunkResponse,
     ValidationLogResponse,
 )
+from app.services.chat.state_manager import ChatStateManager, session_questions
 
 router = APIRouter(prefix="/questions", tags=["questions"])
 
@@ -69,10 +70,30 @@ def delete_questions(data: DeleteQuestionsRequest, owner: OwnerDep, db: DbDep):
         .filter(Question.id.in_(data.ids), owner.clause(ChatSession))
         .all()
     )
+    # Old numbers per session, before deleting: chat commands ("soal nomor 3") count a session's questions in order
+    deleted_ids = {q.id for q in owned}
+    old_numbers: dict[str, list[int]] = {}
+    for sid in {q.session_id for q in owned}:
+        old_numbers[sid] = [n for n, q in enumerate(session_questions(db, sid), 1) if q.id in deleted_ids]
+
     for q in owned:
         db.delete(q)  # ORM delete so the validation_logs cascade runs
+    db.flush()
+    # Tell each affected chat that its earlier summaries now number the questions differently
+    for sid, numbers in old_numbers.items():
+        ChatStateManager(sid, db).add_message("assistant", _renumber_notice(numbers, len(session_questions(db, sid))))
     db.commit()
     return {"deleted": len(owned)}
+
+
+def _renumber_notice(numbers: list[int], remaining: int) -> str:
+    listed = ", ".join(f"#{n}" for n in numbers)
+    return (
+        f"{len(numbers)} soal dihapus dari Bank Soal (sebelumnya soal {listed}). "
+        f"Sesi ini sekarang berisi {remaining} soal dan nomornya sudah diperbarui, "
+        "jadi nomor pada pesan-pesan sebelumnya mungkin tidak berlaku lagi. "
+        'Lihat panel "Soal di sesi ini" untuk nomor terbaru.'
+    )
 
 
 @router.get("/{question_id}", response_model=QuestionDetailResponse)

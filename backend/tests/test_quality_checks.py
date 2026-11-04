@@ -62,3 +62,27 @@ def test_reference_to_unseen_explanation_flagged():
     assert find_clarity_issue("Apa itu gaya menurut penjelasan di atas?")
     # A story written in the stem itself may be referred back to
     assert find_clarity_issue("Andi bermain di taman tanpa aturan. Menurut cerita di atas, kegiatan Andi termasuk olahraga apa?") is None
+
+
+def test_explanation_meta_language_flagged():
+    from app.services.validation.quality_checks import find_meta_language
+
+    assert find_meta_language("Menurut petunjuk dalam konteks, langkah pertama adalah mencari pasangan.")
+    assert find_meta_language("Semua poin ini ada di grounding evidence.")
+    assert find_meta_language("Berdasarkan teks, latihan ini menguatkan bahu.")
+    assert find_meta_language("Menurut buku, latihan saling mendorong bahu menguatkan otot bahu.") is None
+
+
+def test_unexplained_instruction_reference_flagged():
+    from app.services.validation.quality_checks import find_clarity_issue
+
+    assert find_clarity_issue("Siapa yang melakukan gerakan sesuai petunjuk latihan dan mengapa?")
+
+
+def test_same_ask_behind_different_scenario_is_duplicate():
+    from app.services.validation.quality_checks import deduplicate_questions
+
+    a = {"question": "Bayangkan kamu ingin mendorong temanmu agar kuat. Posisi tubuh seperti apa yang harus kamu ambil sebelum mulai mendorong?"}
+    b = {"question": "Andi ingin mendorong Budi dengan kuat tanpa jatuh. Posisi tubuh seperti apa yang harus Andi ambil sebelum mendorong?"}
+    c = {"question": "Andi bersepeda di jalan raya. Mengapa Andi perlu lebih memperhatikan keamanan daripada Budi?"}
+    assert deduplicate_questions([a, b, c]) == [a, c]

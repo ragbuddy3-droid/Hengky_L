@@ -12,7 +12,7 @@ export function useDeleteDocumentAction(onDeleted?: () => void) {
   return (doc: Pick<DocumentItem, 'id' | 'filename'>) =>
     confirmDelete({
       title: 'Hapus buku?',
-      message: `"${doc.filename}" beserta seluruh potongan teksnya akan dihapus permanen. Soal yang sudah dibuat dari buku ini tidak bisa dibuat ulang.`,
+      message: `"${doc.filename}" beserta seluruh potongan teks, sesi chat, dan soal yang dibuat dari buku ini (termasuk di Bank Soal) akan dihapus permanen.`,
       onConfirm: () =>
         deleteDocument.mutate(doc.id, {
           onSuccess: () => {

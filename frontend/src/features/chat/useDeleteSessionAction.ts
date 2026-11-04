@@ -11,7 +11,7 @@ export function useDeleteSessionAction(onDeleted?: (id: string) => void) {
   return (id: string) =>
     confirmDelete({
       title: 'Hapus sesi chat?',
-      message: 'Riwayat percakapan sesi ini akan dihapus.',
+      message: 'Riwayat percakapan beserta semua soal yang dibuat di sesi ini (termasuk di Bank Soal) akan dihapus permanen.',
       onConfirm: () =>
         deleteSession.mutate(id, {
           onSuccess: () => {

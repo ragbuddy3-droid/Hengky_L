@@ -28,6 +28,16 @@ TEXT_REFERENCE_PATTERNS = [
     r"\b(?:petunjuk|aturan|instruksi)\s+yang\s+(?:diberikan|ada)\b",  # instructions the student never saw
     # "penjelasan di atas" points at source text; "cerita di atas" is fine since stems carry their own story
     r"\b(?:penjelasan|uraian|bacaan|gambar|tabel|bagan)\s+(?:di\s+atas|berikut)\b",
+    r"\bsesuai\s+(?:dengan\s+)?(?:petunjuk|instruksi)\b",  # "sesuai petunjuk latihan" without saying what it is
+]
+
+# Pipeline vocabulary that leaks into the explanation teachers and students read
+META_LANGUAGE_PATTERNS = [
+    r"\bgrounding\b",
+    r"\bblueprint\b",
+    r"\bcontext\b",
+    r"\bkonteks\b",
+    r"\b(?:dalam|pada|di|menurut|berdasarkan|dari)\s+teks\b",
 ]
 
 # An expected answer saying the information is missing means the question asks for something the material lacks
@@ -86,14 +96,28 @@ def deduplicate_questions(
     threshold: float = 0.70,
     existing: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Drop questions whose token overlap with an earlier (or already accepted `existing`) one reaches `threshold`."""
-    seen = [tokens(e.get("question", "")) for e in (existing or [])]
+    """Drop questions whose token overlap with an earlier (or already accepted `existing`) one reaches `threshold`.
+
+    The final sentence (the actual ask) is compared too, so the same question behind a different scenario
+    ("Andi ingin mendorong…" vs "Bayangkan kamu…", both asking "Posisi tubuh seperti apa…") counts as a duplicate.
+    """
+
+    def keys(q: dict[str, Any]) -> tuple[set[str], set[str]]:
+        text = q.get("question", "")
+        ask = tokens(_last_sentence(text))
+        return tokens(text), ask if len(ask) >= 5 else set()
+
+    seen = [keys(e) for e in (existing or [])]
     unique: list[dict[str, Any]] = []
     for cand in questions:
-        c_tokens = tokens(cand.get("question", ""))
-        if not any(jaccard(c_tokens, s) >= threshold for s in seen):
+        full, ask = keys(cand)
+        dup = any(
+            jaccard(full, s_full) >= threshold or (ask and s_ask and jaccard(ask, s_ask) >= threshold)
+            for s_full, s_ask in seen
+        )
+        if not dup:
             unique.append(cand)
-            seen.append(c_tokens)
+            seen.append((full, ask))
     return unique
 
 
@@ -152,6 +176,17 @@ def find_book_navigation_issue(q_text: str, answer: str = "") -> str | None:
     return None
 
 
+def find_meta_language(explanation: str) -> str | None:
+    """Return a feedback message if the explanation mentions pipeline terms instead of the book."""
+    text = (explanation or "").lower()
+    if any(re.search(p, text) for p in META_LANGUAGE_PATTERNS):
+        return (
+            "Penjelasan memakai istilah internal (mis. 'konteks', 'teks', 'grounding evidence'). "
+            "Tulis penjelasan untuk siswa dan guru; sebut 'buku' bila perlu merujuk sumber."
+        )
+    return None
+
+
 def validate_answer_quality(question: dict[str, Any]) -> list[str]:
     """Check answer quality heuristics. Returns list of issue descriptions."""
     issues: list[str] = []
@@ -180,6 +215,9 @@ def validate_answer_quality(question: dict[str, Any]) -> list[str]:
     unanswerable = find_unanswerable_answer(answer) if answer else None
     if unanswerable:
         issues.append(unanswerable)
+    meta_language = find_meta_language(question.get("explanation", ""))
+    if meta_language:
+        issues.append(meta_language)
 
     # Check if answer is essentially identical to question (high word overlap)
     if q_text and answer:

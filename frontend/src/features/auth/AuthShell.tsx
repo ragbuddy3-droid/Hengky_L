@@ -12,11 +12,8 @@ const FEATURES = [
   { icon: IconShieldCheck, label: 'Divalidasi otomatis sebelum masuk Bank Soal' },
 ];
 
-const OPTIONS = [
-  { key: 'A', text: 'Sebagai sumber energi untuk membuat makanan', correct: true },
-  { key: 'B', text: 'Untuk menyerap air dari dalam tanah' },
-  { key: 'C', text: 'Agar daun tetap berwarna hijau' },
-];
+// The system writes essay / short-answer questions, so the sample shows a question with its answer key
+const SAMPLE_ANSWER = 'Cahaya matahari menjadi sumber energi agar daun bisa membuat makanan dalam proses fotosintesis.';
 
 /** Contoh kartu soal sebagai ilustrasi hasil, murni dekoratif. */
 function SampleQuestion() {
@@ -33,15 +30,17 @@ function SampleQuestion() {
           </Group>
         </Group>
         <Text size="sm" fw={600} c="dark.8" lh={1.45} mb={10}>
-          Mengapa tumbuhan membutuhkan cahaya matahari dalam proses fotosintesis?
+          Mengapa tumbuhan membutuhkan cahaya matahari dalam proses fotosintesis? Jelaskan.
         </Text>
         <div className={classes.options}>
-          {OPTIONS.map((o) => (
-            <div key={o.key} className={classes.option} data-correct={o.correct || undefined}>
-              <span className={classes.optionKey}>{o.correct ? <IconCheck size={12} stroke={3} /> : o.key}</span>
-              <span>{o.text}</span>
-            </div>
-          ))}
+          <div className={classes.option} data-correct>
+            <span className={classes.optionKey}>
+              <IconCheck size={12} stroke={3} />
+            </span>
+            <span>
+              <b>Kunci jawaban:</b> {SAMPLE_ANSWER}
+            </span>
+          </div>
         </div>
       </div>
     </div>

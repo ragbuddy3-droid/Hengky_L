@@ -70,12 +70,15 @@ export function TracesTab({ question }: { question: QuestionDetail }) {
     );
   }
 
-  const totalMs = traces.reduce((sum, t) => sum + t.latency_ms, 0);
+  // Cached stages reuse an earlier call: they are neither a new LLM call nor time spent on this question
+  const called = traces.filter((t) => t.status !== 'cached');
+  const totalMs = called.reduce((sum, t) => sum + t.latency_ms, 0);
+  const cachedCount = traces.length - called.length;
 
   return (
     <Stack gap="md">
       <Text size="sm" c="dimmed">
-        {traces.length} pemanggilan LLM · total {formatSeconds(totalMs)}. Buka sebuah tahap untuk melihat prompt, respons
+        {called.length} pemanggilan LLM{cachedCount ? ` (+${cachedCount} dari cache)` : ''} · total {formatSeconds(totalMs)}. Buka sebuah tahap untuk melihat prompt, respons
         mentah, dan hasil yang sudah diurai.
       </Text>
       <Accordion variant="separated" radius="md" chevronPosition="left">

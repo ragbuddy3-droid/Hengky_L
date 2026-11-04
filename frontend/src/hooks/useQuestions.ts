@@ -24,6 +24,9 @@ export function useDeleteQuestions() {
   return useMutation({
     mutationFn: questionsApi.removeMany,
     // ['questions'] mencakup daftar per sesi dan detail soal
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['questions'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['questions'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions }); // affected chats get a renumbering notice
+    },
   });
 }

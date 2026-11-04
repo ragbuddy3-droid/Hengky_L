@@ -228,7 +228,7 @@ Ketentuan Khusus Penulisan Soal SD:
    - Penalaran siswa hanya boleh menggabungkan, membandingkan, atau menerapkan fakta CONTEXT. Jangan meminta siswa menjelaskan mekanisme atau akibat yang tidak dijelaskan CONTEXT (contoh salah: CONTEXT hanya memuat data periode revolusi, lalu soal meminta menjelaskan pengaruhnya pada musim).
    - Jika CONTEXT hanya berisi data/fakta tanpa penjelasan sebab-akibat, buat soal perbandingan atau penerapan data tersebut.
 6. Jawaban Ideal (expected_answer): Harus 100% didukung fakta materi CONTEXT, dirumuskan dengan kalimat utuh, komunikatif, dan runtut sebagai standar kunci jawaban guru. Jangan menambah fakta pelengkap dari luar CONTEXT.
-7. Penjelasan (explanation): Berikan penjelasan ringkas dan edukatif mengapa jawaban tersebut benar, hanya dengan merujuk fakta di CONTEXT.
+7. Penjelasan (explanation): Berikan penjelasan ringkas dan edukatif mengapa jawaban tersebut benar, hanya dengan merujuk fakta di CONTEXT. Penjelasan dibaca guru dan siswa, jadi JANGAN menyebut istilah internal seperti "CONTEXT", "konteks", "teks", "grounding evidence", atau "blueprint"; jika perlu menyebut sumbernya, tulis "buku".
 8. Soal Mandiri & Jelas: Soal harus bisa dipahami DAN dijawab oleh siswa yang hanya membaca teks soal, tanpa melihat CONTEXT dan tanpa mengikuti pelajaran di kelas.
    - Sebut langsung nama hal yang ditanyakan, misalnya "sikap pasang dalam pencak silat", "proses fotosintesis pada tumbuhan", "sila ketiga Pancasila". Gunakan header Bab/Subbab bila teks CONTEXT tidak menyebut namanya.
    - DILARANG rujukan tanpa nama: "X ini/tersebut/itu" (misal "permainan ini", "percobaan tersebut", "kegiatan ini", "sikap tersebut") sebelum X disebut namanya di soal, "tahap pertama"/"langkah berikutnya" tanpa menyebut proses/permainannya, serta "petunjuk/aturan/gambar/tabel yang diberikan" atau "penjelasan di atas".
@@ -280,6 +280,8 @@ Evaluasi 6 aspek kualitas:
 3. bahasa — apakah bahasa jelas, komunikatif, sesuai kemampuan membaca siswa kelas yang tertulis di header CONTEXT (kelas 1-3: kalimat sangat pendek, kata sehari-hari), berisi SATU pertanyaan, dan mandiri (tidak merujuk "yang telah kamu pelajari/lakukan di kelas" maupun "dalam teks/bacaan", karena siswa tidak melihat teks sumbernya)?
 4. answerability — apakah soal dapat dijawab tuntas hanya dengan membaca CONTEXT yang ada? "fail" jika siswa membutuhkan pengetahuan di luar CONTEXT untuk menjawab, jika soal menanyakan detail yang tidak tertulis di CONTEXT, atau jika expected_answer menyatakan informasinya "tidak disebutkan"/"tidak dijelaskan".
 5. answer_alignment — apakah expected_answer & explanation menjawab question secara tepat, runtut, konsisten (tidak saling bertentangan), dan edukatif?
+   - Jika soal memuat skenario, "fail" bila expected_answer menjawab situasi/gerakan/konsep lain daripada yang ada di skenario (misal skenario mendorong teman, tetapi jawabannya posisi push-up).
+   - "fail" bila explanation memakai istilah internal seperti "konteks", "teks", "CONTEXT", atau "grounding evidence".
 6. kemandirian — nilai TANPA melihat CONTEXT. Bayangkan siswa kelas tersebut yang hanya membaca teks QUESTION: apakah jelas hal apa yang ditanyakan (nama konsep, benda, peristiwa, tokoh, cabang olahraga, permainan, atau gerakan disebut), dan apakah semua aturan/angka/langkah/data khusus yang dibutuhkan untuk menjawab sudah tertulis di soal?
    - "fail" jika soal memakai rujukan tanpa nama ("permainan ini", "percobaan tersebut", "sikap tersebut", "tahap pertama", "petunjuk yang diberikan"), jika soal merujuk teks yang tidak ada di soal ("menurut penjelasan di atas", "gambar berikut"), jika siswa harus menebak cabang olahraga/topiknya (misal "sikap pasang" tanpa "pencak silat"), jika menanyakan aturan khusus buku tanpa menuliskannya, atau jika menanyakan perumpamaan buku tanpa menyebut hal yang diumpamakan.
    - Pada feedback, sebutkan bagian soal yang ambigu dan nama/informasi yang perlu ditambahkan.
@@ -334,6 +336,7 @@ Ketentuan:
 7. Jangan bertanya tentang cara memakai buku (barcode/kode QR, tautan, halaman, buku tugas); tanyakan isi materinya.
 8. Jika kemandirian gagal -> tulis nama hal yang ditanyakan di soal (ambil dari CONTEXT atau header Bab/Subbab), ganti rujukan "ini/tersebut/tahap pertama/petunjuk yang diberikan" dengan namanya, dan tuliskan aturan/angka/langkah yang dibutuhkan untuk menjawab.
 9. Jika bahasa gagal karena tidak sesuai kelas -> sesuaikan panjang kalimat dan kosakata dengan kelas di header CONTEXT.
+10. Jangan tulis istilah internal ("CONTEXT", "konteks", "teks", "grounding evidence") di explanation; sebut "buku" bila perlu merujuk sumber. Jika soal memuat skenario, pastikan expected_answer menjawab skenario itu sendiri.
 
 OUTPUT JSON:
 {{

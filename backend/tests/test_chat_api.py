@@ -194,6 +194,9 @@ def test_bulk_delete_questions_only_own(db_factory):
 
     assert client.post("/api/v1/questions/delete", json={"ids": ids}).json() == {"deleted": 1}
     assert [q["id"] for q in client.get("/api/v1/questions/").json()] == [keep_id]
+    notice = client.get(f"/api/v1/chat/sessions/{own_sid}/messages").json()[-1]
+    assert notice["role"] == "assistant"
+    assert "1 soal dihapus" in notice["content"] and "berisi 1 soal" in notice["content"]
     with db_factory() as db:
         assert db.get(Question, theirs_id) is not None
         assert db.query(ValidationLog).count() == 0

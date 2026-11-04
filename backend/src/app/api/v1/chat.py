@@ -62,7 +62,7 @@ def _session_item(s: ChatSession, last_msg: str | None) -> ChatSessionListItem:
         "document_id": s.document_id,
         "document_filename": s.document.filename if s.document else None,
         "last_message_snippet": last_msg,
-        "created_at": s.created_at.strftime("%Y-%m-%d %H:%M") if s.created_at is not None else None,
+        "created_at": s.created_at,
         "generation_status": s.generation_status or "idle",
         "generation_count": s.generation_count,
         "generation_message_id": s.generation_message_id,

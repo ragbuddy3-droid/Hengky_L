@@ -31,6 +31,7 @@ from app.services.validation.grounding_checker import compute_grounding_evidence
 from app.services.validation.quality_checks import (
     find_book_navigation_issue,
     find_clarity_issue,
+    find_meta_language,
     find_unanswerable_answer,
     is_reflective_question,
 )
@@ -117,6 +118,9 @@ def grounding_validation(state: QuestionState) -> dict[str, Any]:
     navigation_issue = find_book_navigation_issue(q_text, q.get("answer", ""))
     if navigation_issue:
         return fail("pre_check", "fail (book_navigation)", navigation_issue)
+    meta_language = find_meta_language(q.get("explanation", ""))
+    if meta_language:
+        return fail("pre_check", "fail (meta_language)", meta_language)
 
     grounding_res = compute_grounding_evidence_score(
         question_text=q_text,
