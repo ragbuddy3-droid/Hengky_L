@@ -38,6 +38,8 @@ Thumbs.db
 # Claude Code (local only)
 .claude/
 
-# Only the manual book is published; other docs assets stay local
+# Only the manual book PDF is published; other docs stay local
 docs/*
 !docs/manual/
+docs/manual/*
+!docs/manual/Manual-Book-Soalnya.pdf
