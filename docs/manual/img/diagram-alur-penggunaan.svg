@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" role="img" aria-label="Alur penggunaan Soalnya dalam enam langkah">
+  <defs>
+    <marker id="ap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <style>
+    .ap-box{fill:#ffffff;stroke:#c7d2fe;stroke-width:2}
+    .ap-num{fill:#4338ca}
+    .ap-numt{fill:#fff;font:700 18px 'Plus Jakarta Sans',sans-serif;text-anchor:middle}
+    .ap-t{fill:#1e1b4b;font:700 17px 'Plus Jakarta Sans',sans-serif;text-anchor:middle}
+    .ap-s{fill:#475569;font:500 13.5px 'Plus Jakarta Sans',sans-serif;text-anchor:middle}
+    .ap-line{stroke:#94a3b8;stroke-width:2.2;fill:none}
+    .ap-last{fill:#fff7ed;stroke:#fdba74}
+  </style>
+  <g>
+    <rect class="ap-box" x="6" y="40" width="143" height="170" rx="16"/>
+    <circle class="ap-num" cx="77" cy="78" r="20"/><text class="ap-numt" x="77" y="84">1</text>
+    <text class="ap-t" x="77" y="132">Masuk</text>
+    <text class="ap-s" x="77" y="158">akun atau</text>
+    <text class="ap-s" x="77" y="177">mode tamu</text>
+  </g>
+  <line class="ap-line" x1="151" y1="125" x2="173" y2="125" marker-end="url(#ap-arrow)"/>
+  <g>
+    <rect class="ap-box" x="176" y="40" width="143" height="170" rx="16"/>
+    <circle class="ap-num" cx="247" cy="78" r="20"/><text class="ap-numt" x="247" y="84">2</text>
+    <text class="ap-t" x="247" y="132">Unggah buku</text>
+    <text class="ap-s" x="247" y="158">PDF berbasis</text>
+    <text class="ap-s" x="247" y="177">teks, ≤ 50 MB</text>
+  </g>
+  <line class="ap-line" x1="321" y1="125" x2="343" y2="125" marker-end="url(#ap-arrow)"/>
+  <g>
+    <rect class="ap-box" x="346" y="40" width="143" height="170" rx="16"/>
+    <circle class="ap-num" cx="417" cy="78" r="20"/><text class="ap-numt" x="417" y="84">3</text>
+    <text class="ap-t" x="417" y="132">Tunggu Siap</text>
+    <text class="ap-s" x="417" y="158">buku dipotong</text>
+    <text class="ap-s" x="417" y="177">&amp; diindeks</text>
+  </g>
+  <line class="ap-line" x1="491" y1="125" x2="513" y2="125" marker-end="url(#ap-arrow)"/>
+  <g>
+    <rect class="ap-box" x="516" y="40" width="143" height="170" rx="16"/>
+    <circle class="ap-num" cx="587" cy="78" r="20"/><text class="ap-numt" x="587" y="84">4</text>
+    <text class="ap-t" x="587" y="132">Minta soal</text>
+    <text class="ap-s" x="587" y="158">"Buatkan 5</text>
+    <text class="ap-s" x="587" y="177">soal C3 bab 2"</text>
+  </g>
+  <line class="ap-line" x1="661" y1="125" x2="683" y2="125" marker-end="url(#ap-arrow)"/>
+  <g>
+    <rect class="ap-box" x="686" y="40" width="143" height="170" rx="16"/>
+    <circle class="ap-num" cx="757" cy="78" r="20"/><text class="ap-numt" x="757" y="84">5</text>
+    <text class="ap-t" x="757" y="132">Tinjau hasil</text>
+    <text class="ap-s" x="757" y="158">status, sumber,</text>
+    <text class="ap-s" x="757" y="177">validasi</text>
+  </g>
+  <line class="ap-line" x1="831" y1="125" x2="853" y2="125" marker-end="url(#ap-arrow)"/>
+  <g>
+    <rect class="ap-box ap-last" x="856" y="40" width="138" height="170" rx="16"/>
+    <circle cx="925" cy="78" r="20" fill="#c2410c"/><text class="ap-numt" x="925" y="84">6</text>
+    <text class="ap-t" x="925" y="132">Ekspor</text>
+    <text class="ap-s" x="925" y="158">dari Bank Soal</text>
+    <text class="ap-s" x="925" y="177">ke file .md</text>
+  </g>
+</svg>
